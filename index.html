@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChitibuMusic - Malawi Music</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--green:#10b981;--red:#ef4444;--muted:#94a3b8;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+body{background:var(--bg);color:#fff;padding-bottom:175px}
+header{background:#020617;padding:15px;position:sticky;top:0;z-index:9;border-bottom:1px solid var(--border)}
+.logo{font-size:28px;font-weight:900;color:var(--green)}.logo span{color:#fff}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{border:0;padding:10px 14px;border-radius:8px;background:#334155;color:#fff;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:#052e16}.danger{background:var(--red)}
+.container{max-width:1000px;margin:auto;padding:18px 15px}
+.hero{background:linear-gradient(135deg,#064e3b,#0f172a);border:1px solid var(--green);padding:24px;border-radius:16px;margin-bottom:20px}
+.section{display:none}.section.active{display:block}
+h2{margin:18px 0 14px;border-left:4px solid var(--green);padding-left:10px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:#fff;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.cover{height:170px;background:linear-gradient(135deg,#10b981,#2563eb);display:flex;align-items:center;justify-content:center;font-size:55px}
+.cover img{width:100%;height:100%;object-fit:cover}
+.body{padding:15px}.body p{color:var(--muted);font-size:14px;margin:5px 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions button,.actions a{flex:1;text-align:center;text-decoration:none;padding:10px 5px;border-radius:8px;font-size:13px;font-weight:700}
+.download{background:#fff;color:#111}.form{background:var(--card);padding:20px;border-radius:14px}
+label{color:var(--muted);font-size:14px;display:block;margin-bottom:6px}
+.player{position:fixed;left:10px;right:10px;bottom:10px;background:#020617;border:1px solid var(--green);border-radius:14px;padding:12px;z-index:99}
+audio{width:100%;margin-top:8px}
+.toast{position:fixed;top:15px;left:15px;right:15px;background:var(--green);color:#052e16;padding:14px;border-radius:10px;font-weight:700;display:none;z-index:999;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:30px}
+</style></head><body>
+<div class="toast" id="toast"></div>
+<header><div class="logo">Chitibu<span>music</span> 🎵</div>
+<p style="color:var(--muted);font-size:13px">Malawi Music • Play • Download • Upload Free</p>
+<nav><button onclick="show('home')">🏠 Home</button>
+<button class="primary" onclick="show('upload')">+ Upload MP3</button>
+<button onclick="show('login')">🔐 Admin</button>
+<button class="danger" id="logoutBtn" onclick="logout()" style="display:none">Logout</button></nav></header>
+
+<div class="container">
+<section id="home" class="section active">
+<div class="hero"><h1>Latest Malawi Music 🔥</h1>
+<p style="margin:10px 0 15px">Listen online, download free, upload your song.</p>
+<button class="primary" onclick="show('upload')">Upload Your Song</button></div>
+<input id="search" placeholder="🔍 Search song or artist..." oninput="render()">
+<select id="genreFilter" onchange="render()"><option>All</option><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>Gospel</option><option>Dancehall</option><option>R&B</option><option>Local</option></select>
+<h2>Approved Tracks</h2><div class="grid" id="list"><div class="empty">Loading songs...</div></div>
+</section>
+
+<section id="upload" class="section"><h2>Submit Your Song</h2><div class="form">
+<p style="color:var(--muted);margin-bottom:15px">Admin will approve before visitors see it.</p>
+<form id="uploadForm">
+<label>Song Title *</label><input id="title" required>
+<label>Artist Name *</label><input id="artist" required>
+<label>Genre</label><select id="genre"><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>Gospel</option><option>Dancehall</option><option>R&B</option><option>Local</option></select>
+<label>WhatsApp Number</label><input id="phone" placeholder="2659...">
+<label>Description</label><textarea id="desc"></textarea>
+<label>Cover Picture</label><input type="file" id="coverFile" accept="image/*">
+<label>MP3 File * (max 50MB)</label><input type="file" id="mp3File" accept="audio/*" required>
+<button class="primary" id="uploadBtn" style="width:100%;padding:14px">Submit For Approval</button>
+</form></div></section>
+
+<section id="login" class="section"><h2>Admin Login</h2><div class="form">
+<form id="loginForm"><label>Password</label><input type="password" id="pass" required>
+<button class="primary" style="width:100%;padding:14px">Unlock Admin</button></form></div></section>
+
+<section id="admin" class="section">
+<h2>⏳ Pending Approvals</h2><div class="grid" id="pending"></div>
+<h2>✅ Published</h2><div class="grid" id="published"></div>
+</section></div>
+
+<div class="player"><strong id="pTitle" style="color:var(--green)">Select a song</strong><br>
+<span id="pArtist" style="color:var(--muted);font-size:13px">ChitibuMusic Player</span>
+<audio id="audio" controls></audio></div>
+
+<script>
+const SUPABASE_URL="https://nqnfpwsdxekxgwmfvfbe.supabase.co";
+const SUPABASE_KEY="sb_publishable_eJRjGev02QHMEWJp4daX2A_qpH0ti7i";
+const ADMIN_PASS="chitibuy2mate";
+let songs=[],isAdmin=sessionStorage.getItem("admin")==="1";
+const H={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
+
+function toast(m){toastEl=document.getElementById("toast");toastEl.textContent=m;toastEl.style.display="block";setTimeout(()=>toastEl.style.display="none",4000)}
+function show(id){if(id==="login"&&isAdmin)id="admin";document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0);loadSongs()}
+function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+async function loadSongs(){
+ try{
+  let r=await fetch(SUPABASE_URL+"/rest/v1/songs?select=*&order=created_at.desc",{headers:H});
+  songs=await r.json(); if(!Array.isArray(songs))throw songs;
+  render();
+ }catch(e){document.getElementById("list").innerHTML='<div class="empty">Failed to load. Check internet.</div>';console.log(e)}
+}
+function card(s,admin=false){
+ return `<div class="card"><div class="cover">${s.cover_url?`<img src="${s.cover_url}">`:"🎵"}</div>
+ <div class="body"><h3>${esc(s.title)}</h3><p>👤 ${esc(s.artist)} • ${esc(s.genre)}</p>
+ <p>${esc(s.description)}</p><p>▶ ${s.plays||0} • ❤️ ${s.likes||0}</p>
+ <div class="actions"><button class="primary" onclick="playSong(${s.id})">▶ Play</button>
+ <a class="download" href="${s.audio_url}" download>⬇ Download</a></div>
+ <div class="actions"><button onclick="likeSong(${s.id})">❤️ Like</button>
+ <button onclick="shareSong(${s.id})">Share</button>
+ ${s.phone?`<a style="background:#25D366;color:#fff" target="_blank" href="https://wa.me/${s.phone}">WhatsApp</a>`:""}</div>
+ ${admin&&s.status==="pending"?`<div class="actions"><button class="primary" onclick="approve(${s.id})">✅ Approve</button><button class="danger" onclick="removeSong(${s.id})">❌ Reject</button></div>`:""}
+ ${admin&&s.status==="approved"?`<div class="actions"><button class="danger" onclick="removeSong(${s.id})">🗑 Delete</button></div>`:""}
+ </div></div>`;
+}
+function render(){
+ document.getElementById("logoutBtn").style.display=isAdmin?"block":"none";
+ let q=document.getElementById("search").value.toLowerCase(),g=document.getElementById("genreFilter").value;
+ let approved=songs.filter(s=>s.status==="approved"&&(g==="All"||s.genre===g)&&(s.title+" "+s.artist).toLowerCase().includes(q));
+ document.getElementById("list").innerHTML=approved.length?approved.map(s=>card(s)).join(""):'<div class="empty">No approved songs yet. Upload first song!</div>';
+ if(isAdmin){
+  let p=songs.filter(s=>s.status==="pending"),a=songs.filter(s=>s.status==="approved");
+  document.getElementById("pending").innerHTML=p.length?p.map(s=>card(s,true)).join(""):'<div class="empty">No pending songs 🎉</div>';
+  document.getElementById("published").innerHTML=a.map(s=>card(s,true)).join("");
+ }
+}
+async function patch(id,data){
+ await fetch(SUPABASE_URL+"/rest/v1/songs?id=eq."+id,{method:"PATCH",headers:{...H,"Prefer":"return=minimal"},body:JSON.stringify(data)});
+}
+async function playSong(id){let s=songs.find(x=>x.id===id);pTitle.textContent=s.title;pArtist.textContent=s.artist;audio.src=s.audio_url;audio.play();s.plays=(s.plays||0)+1;patch(id,{plays:s.plays})}
+async function likeSong(id){let s=songs.find(x=>x.id===id);s.likes=(s.likes||0)+1;await patch(id,{likes:s.likes});render();toast("❤️ Liked")}
+function shareSong(id){let s=songs.find(x=>x.id===id);window.open("https://wa.me/?text="+encodeURIComponent("🔥 "+s.title+" by "+s.artist+" on ChitibuMusic "+location.href))}
+async function approve(id){await patch(id,{status:"approved"});toast("✅ Published!");loadSongs()}
+async function removeSong(id){if(!confirm("Delete/reject this song?"))return;await fetch(SUPABASE_URL+"/rest/v1/songs?id=eq."+id,{method:"DELETE",headers:H});toast("Removed");loadSongs()}
+function logout(){isAdmin=false;sessionStorage.removeItem("admin");show("home")}
+
+loginForm.onsubmit=e=>{e.preventDefault();if(pass.value===ADMIN_PASS){isAdmin=true;sessionStorage.setItem("admin","1");show("admin");toast("Welcome Admin 👑")}else toast("❌ Wrong password")};
+
+async function uploadFile(file,folder){
+ if(!file)return "";
+ let ext=file.name.split(".").pop();
+ let path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext;
+ let r=await fetch(SUPABASE_URL+"/storage/v1/object/music/"+path,{
+  method:"POST",
+  headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":file.type,"x-upsert":"true"},
+  body:file
+ });
+ if(!r.ok)throw await r.text();
+ return SUPABASE_URL+"/storage/v1/object/public/music/"+path;
+}
+uploadForm.onsubmit=async e=>{
+ e.preventDefault();uploadBtn.disabled=true;uploadBtn.textContent="Uploading... wait";
+ try{
+  let audio_url=await uploadFile(mp3File.files[0],"songs");
+  let cover_url=await uploadFile(coverFile.files[0],"covers");
+  let r=await fetch(SUPABASE_URL+"/rest/v1/songs",{method:"POST",headers:{...H,"Prefer":"return=minimal"},
+   body:JSON.stringify({title:title.value,artist:artist.value,genre:genre.value,phone:phone.value.replace(/\D/g,""),description:desc.value,audio_url,cover_url,status:"pending"})});
+  if(!r.ok)throw await r.text();
+  toast("✅ Submitted! Waiting Admin approval");e.target.reset();show("home");
+ }catch(err){console.log(err);toast("❌ Upload failed. Check file size/internet")}
+ uploadBtn.disabled=false;uploadBtn.textContent="Submit For Approval";
+};
+loadSongs();
+</script></body></html>
