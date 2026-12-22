@@ -375,4 +375,21 @@ async function adminNotify(){
  btns[2].textContent="🔐 Admin"+(p.count?" 🔔 "+p.count+" Payment":"");
 }
 setInterval(adminNotify,5000);setTimeout(adminNotify,1500);
+</script><script>
+isUnlocked=function(id){return true};
+paySong=function(id){playSong(id)};
+checkUnlock=function(id){playSong(id)};
+adminNotify=function(){};
+var payText=document.querySelectorAll("#uploadForm p");
+payText.forEach(function(p){if(p.textContent.includes("MK500"))p.style.display="none"});
+var pc=document.getElementById("fPayCode");
+if(pc){pc.style.display="none";pc.previousElementSibling.style.display="none"}
+var ft=document.getElementById("fType");
+if(ft)ft.options[1].text="🔥 Trending / Beat - Free";
+setTimeout(function(){
+ var ae=document.getElementById("adminExtra");
+ if(ae)ae.style.display="none";
+ document.querySelectorAll("nav button")[2].textContent="🔐 Admin";
+ renderSongs();
+},1000);
 </script>
