@@ -256,4 +256,101 @@ document.getElementById("uploadForm").onsubmit=async function(e){
 };
 if(dbClient)dbClient.from("visits").insert({page:"home"}).then(function(){renderSongs()});
 else renderSongs();
-</script></body></html>
+</script></body></html><style>
+body{background:#000}.logo{color:#f5b301}
+header{background:#000;border-bottom:2px solid #f5b301}
+.primary{background:#f5b301;color:#000}.hero{border-color:#f5b301;background:linear-gradient(135deg,#3a2a00,#000)}
+.chip.on{background:#f5b301;color:#000}h2{border-color:#f5b301}
+.player{border-color:#f5b301;background:#000}
+.locked{border:2px solid #f5b301}
+</style>
+<script>
+var LOGO="43ee126dad38c9ad097ca968cc9f375d7c40062789c5372a0f8251b10d9bfdd1.webp";
+document.querySelector(".logo").innerHTML='<img src="'+LOGO+'" style="height:55px;border-radius:10px;vertical-align:middle"> Chitibu<span>music</span>';
+var trendDiv=document.createElement("div");
+trendDiv.innerHTML='<h2>🔥 Trending Songs / Beats - MK1,000</h2><div class="grid" id="trendList"></div><div id="announceBox" style="background:#3a2a00;border:1px solid #f5b301;padding:12px;border-radius:10px;margin:15px 0"></div>';
+var homeSec=document.getElementById("home");
+homeSec.insertBefore(trendDiv,homeSec.children[1]);
+var typeBox=document.createElement("div");
+typeBox.innerHTML='<label>Song Type</label><select id="fType"><option value="free">Free Song - MK0</option><option value="trending">🔥 Trending / Beat - Pay Admin MK500</option></select><p style="color:#f5b301;font-size:13px;margin-bottom:12px">Trending: lipirani MK500<br>TNM Mpamba Agent: 3509302<br>Airtel Money Agent: 516967</p><label>Payment Code (Trending only)</label><input id="fPayCode" placeholder="Transaction code">';
+var upForm=document.getElementById("uploadForm");
+upForm.insertBefore(typeBox,upForm.children[8]);
+function isUnlocked(id){return localStorage.getItem("unlock_"+id)==="1"}
+async function paySong(id){
+ var s=findSong(id);
+ var method=prompt("Lipirani MK1,000\n1 = TNM Mpamba Agent 3509302\n2 = Airtel Money Agent 516967\nLembani 1 kapena 2");
+ if(!method)return;
+ var phone=prompt("Phone number yanu:");
+ var code=prompt("Transaction code:");
+ if(!phone||!code)return;
+ var r=await dbClient.from("payments").insert({song_id:id,buyer_phone:phone,method:method==="1"?"Mpamba":"Airtel",amount:1000,code:code});
+ if(r.error){alert("Failed: "+r.error.message);return}
+ alert("✅ Payment yatumizidwa. Admin akavomereza, dinani Check Unlock.");
+}
+async function checkUnlock(id){
+ var phone=prompt("Phone number yomwe munalipirira:");
+ var r=await dbClient.from("payments").select("*").eq("song_id",id).eq("buyer_phone",phone).eq("status","approved");
+ if(r.data&&r.data.length){localStorage.setItem("unlock_"+id,"1");alert("🔓 Yatsegulidwa!");renderSongs()}
+ else alert("⏳ Admin sanavomereze payment yanu");
+}
+async function commentSong(id){
+ var s=findSong(id);
+ if(s.song_type==="trending"&&!isUnlocked(id)){paySong(id);return}
+ var name=prompt("Dzina lanu:");var msg=prompt("Comment:");
+ if(!name||!msg)return;
+ await dbClient.from("comments").insert({song_id:id,name:name,message:msg});
+ alert("💬 Comment yatumizidwa");
+}
+</script><script>
+var oldCard=songCard;
+songCard=function(s,admin){
+ var h=oldCard(s,admin);
+ if(s.song_type==="trending"&&!admin&&!isUnlocked(s.id)){
+  h=h.replace('onclick="playSong('+s.id+')"','onclick="paySong('+s.id+')"');
+  h=h.replace('>▶ Play<','>🔒 Pay MK1,000 to Play<');
+  h=h.replace(/<a class="download"[^>]*>⬇ Download<\/a>/,'<button onclick="checkUnlock('+s.id+')">🔓 Check Unlock</button>');
+ }
+ h=h.replace('</div></div>','<div class="actions"><button onclick="commentSong('+s.id+')">💬 Comment</button></div></div></div>');
+ if(admin)h=h.replace('</div></div>','<div class="actions"><button class="danger" onclick="banArtist(\''+s.artist+'\')">🚫 Ban Artist</button></div><p>🤖 AI Check: '+(s.ai_status||"unsure")+' | Type: '+(s.song_type||"free")+'</p><div class="actions"><button onclick="setAI('+s.id+',\'human\')">👤 Human</button><button onclick="setAI('+s.id+',\'ai\')">🤖 AI</button></div></div></div>');
+ return h;
+};
+async function setAI(id,v){await dbClient.from("songs").update({ai_status:v}).eq("id",id);renderSongs()}
+async function banArtist(name){
+ if(!confirm("Ban "+name+" and delete all songs?"))return;
+ await dbClient.from("banned_artists").insert({artist:name});
+ await dbClient.from("songs").delete().eq("artist",name);
+ alert("🚫 Banned");renderSongs();
+}
+var oldRender=renderSongs;
+renderSongs=async function(){
+ await oldRender();
+ var t=approvedSongs().filter(function(s){return s.song_type==="trending"});
+ document.getElementById("trendList").innerHTML=t.length?t.map(function(s){return songCard(s,false)}).join(""):'<div class="empty">No trending songs yet 🔥</div>';
+ var a=await dbClient.from("announcements").select("*").order("created_at",{ascending:false}).limit(1);
+ document.getElementById("announceBox").innerHTML="📢 "+(a.data&&a.data.length?a.data[0].message:"Welcome to ChitibuMusic!");
+ if(isAdmin)loadAdminExtra();
+};
+async function loadAdminExtra(){
+ var box=document.getElementById("adminExtra");
+ if(!box){box=document.createElement("div");box.id="adminExtra";document.getElementById("adminPanel").appendChild(box)}
+ var p=await dbClient.from("payments").select("*").eq("status","pending").order("created_at",{ascending:false});
+ var h='<h2>💰 Pending Payments</h2>';
+ if(p.data&&p.data.length)p.data.forEach(function(x){
+  var s=findSong(x.song_id);
+  h+='<div class="card"><div class="body"><h3>'+(s?s.title:x.song_id)+'</h3><p>'+x.method+' MK'+x.amount+'</p><p>Phone: '+x.buyer_phone+'</p><p>Code: '+x.code+'</p><button class="primary" onclick="approvePay('+x.id+')">✅ Approve Payment</button></div></div>';
+ });else h+='<div class="empty">No pending payments</div>';
+ h+='<h2>📢 Announcement to Artists</h2><input id="annText" placeholder="Write announcement..."><button class="primary" onclick="sendAnn()">Send Announcement</button>';
+ box.innerHTML=h;
+}
+async function approvePay(id){await dbClient.from("payments").update({status:"approved"}).eq("id",id);alert("✅ Payment approved");renderSongs()}
+async function sendAnn(){
+ var m=document.getElementById("annText").value;if(!m)return;
+ await dbClient.from("announcements").insert({message:m});alert("📢 Sent");renderSongs();
+}
+var oldUpload=document.getElementById("uploadForm").onsubmit;
+document.getElementById("uploadForm").addEventListener("submit",function(){
+ sessionStorage.setItem("upType",document.getElementById("fType").value);
+ sessionStorage.setItem("upCode",document.getElementById("fPayCode").value);
+},true);
+setTimeout(renderSongs,800);
+</script>
