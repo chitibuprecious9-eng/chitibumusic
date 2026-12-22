@@ -1,128 +1,259 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChitibuMusic - Malawi Music Download</title>
-<meta name="description" content="Download and play latest Malawi music on ChitibuMusic. Upload your song free.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChitibuMusic - Malawi Music</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--hover:#334155;--green:#10b981;--red:#ef4444;--text:#f8fafc;--muted:#94a3b8;--border:#334155}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:var(--bg);color:var(--text);padding-bottom:170px}
-header{background:#020617;border-bottom:1px solid var(--border);padding:15px;position:sticky;top:0;z-index:99}
-.logo{font-size:28px;font-weight:900;color:var(--green)}.logo span{color:#fff}
-.slogan{color:var(--muted);font-size:13px;margin:4px 0 12px}
+body{background:#0f172a;color:#f8fafc;padding-bottom:180px}
+header{background:#020617;padding:15px;position:sticky;top:0;z-index:99;border-bottom:1px solid #334155}
+.logo{font-size:28px;font-weight:900;color:#10b981}.logo span{color:#fff}
+.slogan{color:#94a3b8;font-size:13px;margin:5px 0 12px}
 nav{display:flex;gap:8px;flex-wrap:wrap}
-button{border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700;background:var(--hover);color:#fff}
-.primary{background:var(--green);color:#052e16}.danger{background:var(--red)}
+button{border:0;padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:700;background:#334155;color:#fff}
+.primary{background:#10b981;color:#052e16}.danger{background:#ef4444}
 .container{max-width:1000px;margin:auto;padding:18px 15px}
-.hero{background:linear-gradient(135deg,#064e3b,#0f172a);border:1px solid var(--green);padding:24px;border-radius:16px;margin-bottom:20px}
-.hero h1{font-size:30px;margin-bottom:8px}.hero p{color:#d1fae5;margin-bottom:15px}
-.stats{display:flex;gap:10px}.stat{background:#020617;padding:12px;border-radius:10px;flex:1;text-align:center}
-.stat b{color:var(--green);font-size:20px;display:block}
+.hero{background:linear-gradient(135deg,#064e3b,#0f172a);border:1px solid #10b981;padding:24px;border-radius:16px;margin-bottom:20px}
+.hero p{color:#d1fae5;margin:8px 0 15px}
+.stats{display:flex;gap:10px;margin-top:18px}
+.stat{background:#020617;padding:12px;border-radius:10px;flex:1;text-align:center}
+.stat b{color:#10b981;font-size:20px;display:block}
 .section{display:none}.section.active{display:block}
-h2{margin:18px 0 14px;border-left:4px solid var(--green);padding-left:10px}
-.search,select,input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:#fff;margin-bottom:12px}
-.chips{display:flex;gap:8px;overflow:auto;padding-bottom:10px}.chip{white-space:nowrap}.chip.on{background:var(--green);color:#052e16}
+h2{margin:18px 0 14px;border-left:4px solid #10b981;padding-left:10px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:10px}
+.chip{white-space:nowrap}.chip.on{background:#10b981;color:#052e16}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;overflow:hidden}
 .cover{height:170px;background:linear-gradient(135deg,#10b981,#2563eb);display:flex;align-items:center;justify-content:center;font-size:55px;position:relative}
 .cover img{width:100%;height:100%;object-fit:cover}
 .badge{position:absolute;top:10px;left:10px;background:#000a;padding:5px 8px;border-radius:20px;font-size:12px;color:#6ee7b7}
-.body{padding:15px}.body p{color:var(--muted);font-size:14px;margin:5px 0}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button,.actions a{flex:1;text-align:center;text-decoration:none;padding:10px 6px;border-radius:8px;font-size:13px;font-weight:700}
+.body{padding:15px}.body p{color:#94a3b8;font-size:14px;margin:5px 0}
+.actions{display:flex;gap:7px;margin-top:12px}
+.actions button,.actions a{flex:1;text-align:center;text-decoration:none;padding:10px 5px;border-radius:8px;font-size:13px;font-weight:700}
 .download{background:#fff;color:#111}
-.form{background:var(--card);padding:20px;border-radius:14px;border:1px solid var(--border)}
-label{color:var(--muted);font-size:14px;display:block;margin-bottom:6px}
-.player{position:fixed;left:10px;right:10px;bottom:10px;background:#020617;border:1px solid var(--green);border-radius:14px;padding:12px;z-index:999}
-.player strong{color:var(--green)}audio{width:100%;margin-top:8px}
-.toast{position:fixed;top:15px;left:15px;right:15px;background:var(--green);color:#052e16;padding:14px;border-radius:10px;font-weight:700;display:none;z-index:1000;text-align:center}
-.empty{text-align:center;color:var(--muted);padding:35px}
-footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
-</style></head><body>
-<div class="toast" id="toast"></div>
-<header><div class="logo">Chitibu<span>music</span> 🎵</div>
-<div class="slogan">Malawi Music • Play • Download • Upload Your Song Free</div>
-<nav><button onclick="show('home')">🏠 Home</button>
-<button class="primary" onclick="show('upload')">+ Upload MP3</button>
-<button onclick="show('adminLogin')">🔐 Admin</button>
-<button class="danger" onclick="logout()" id="logoutBtn" style="display:none">Logout</button></nav></header>
-
+.form{background:#1e293b;padding:20px;border-radius:14px}
+label{color:#94a3b8;font-size:14px;display:block;margin-bottom:6px}
+.player{position:fixed;left:10px;right:10px;bottom:10px;background:#020617;border:1px solid #10b981;border-radius:14px;padding:12px;z-index:999}
+audio{width:100%;margin-top:8px}
+.empty{text-align:center;color:#94a3b8;padding:35px}
+footer{text-align:center;color:#94a3b8;padding:25px}
+</style></head><body><header>
+<div class="logo">Chitibu<span>music</span> 🎵</div>
+<div class="slogan">Malawi Music • Play • Download • Upload Free</div>
+<nav>
+<button onclick="showPage('home')">🏠 Home</button>
+<button class="primary" onclick="showPage('upload')">+ Upload MP3</button>
+<button onclick="showPage('adminLogin')">🔐 Admin</button>
+<button class="danger" id="logoutBtn" onclick="logout()" style="display:none">Logout</button>
+</nav></header>
 <div class="container">
 <section id="home" class="section active">
 <div class="hero"><h1>Latest Malawi Music 🔥</h1>
-<p>Listen online, download free, and promote your song.</p>
-<button class="primary" onclick="show('upload')">Upload Your Song Now</button>
-<div class="stats" style="margin-top:18px">
+<p>Listen online, download free, promote your song.</p>
+<button class="primary" onclick="showPage('upload')">Upload Your Song</button>
+<div class="stats">
 <div class="stat"><b id="totalSongs">0</b>Songs</div>
 <div class="stat"><b id="totalVisits">0</b>Visits</div>
-<div class="stat"><b id="totalPlays">0</b>Plays</div></div></div>
-<input class="search" id="search" placeholder="🔍 Search song or artist..." oninput="render()">
+<div class="stat"><b id="totalPlays">0</b>Plays</div>
+</div></div>
+<input id="searchBox" placeholder="🔍 Search song or artist..." oninput="renderSongs()">
 <div class="chips" id="chips"></div>
-<select id="sort" onchange="render()"><option value="new">🆕 Newest First</option><option value="trending">🔥 Trending</option><option value="likes">❤️ Most Liked</option><option value="az">A-Z</option></select>
-<h2>Approved Tracks</h2><div class="grid" id="list"></div></section>
-
-<section id="upload" class="section"><h2>Submit Your Song</h2><div class="form">
-<p style="color:var(--muted);margin-bottom:15px">Song will wait for Admin approval.</p>
+<select id="sortBox" onchange="renderSongs()">
+<option value="new">🆕 Newest</option>
+<option value="trending">🔥 Trending</option>
+<option value="likes">❤️ Most Liked</option>
+</select>
+<h2>Approved Tracks</h2>
+<div class="grid" id="songList"><div class="empty">Loading songs...</div></div>
+</section>
+<section id="upload" class="section">
+<h2>Submit Your Song</h2><div class="form">
 <form id="uploadForm">
-<label>Song Title *</label><input id="title" required placeholder="e.g. Timvane Man">
-<label>Artist Name *</label><input id="artist" required placeholder="e.g. Presper Malawi">
-<label>Genre</label><select id="genre"><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>Gospel</option><option>Dancehall</option><option>R&B</option><option>Local</option></select>
-<label>Artist WhatsApp</label><input id="phone" placeholder="2659...">
-<label>Description</label><textarea id="desc"></textarea>
-<label>Cover Picture</label><input type="file" id="coverFile" accept="image/*">
-<label>MP3 File *</label><input type="file" id="mp3File" accept="audio/*" required>
-<button class="primary" style="width:100%;padding:14px">Submit For Approval</button></form></div></section>
-
-<section id="adminLogin" class="section"><h2>Admin Login</h2><div class="form">
-<form id="loginForm"><label>Admin Password</label><input type="password" id="pass" required>
-<button class="primary" style="width:100%;padding:14px">Unlock Admin Panel</button></form></div></section>
-
-<section id="adminPanel class="section"><h2>⏳ Pending Approvals</h2><div class="grid" id="pending"></div>
-<h2>✅ Published Songs</h2><div class="grid" id="published"></div></section>
-</div>
+<label>Song Title *</label><input id="fTitle" required>
+<label>Artist Name *</label><input id="fArtist" required>
+<label>Genre</label>
+<select id="fGenre"><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>Gospel</option><option>Dancehall</option><option>R&B</option><option>Local</option></select>
+<label>WhatsApp Number</label><input id="fPhone" placeholder="2659...">
+<label>Description</label><textarea id="fDesc"></textarea>
+<label>Cover Picture</label><input type="file" id="fCover" accept="image/*">
+<label>MP3 File *</label><input type="file" id="fMp3" accept="audio/*" required>
+<button class="primary" style="width:100%;padding:14px">Submit For Approval</button>
+</form></div></section>
+<section id="adminLogin" class="section">
+<h2>Admin Login</h2><div class="form">
+<form id="loginForm">
+<label>Admin Password</label><input type="password" id="adminPass" required>
+<button class="primary" style="width:100%;padding:14px">Unlock Admin</button>
+</form></div></section>
+<section id="adminPanel" class="section">
+<h2>⏳ Pending Approvals</h2><div class="grid" id="pendingList"></div>
+<h2>✅ Published Songs</h2><div class="grid" id="publishedList"></div>
+</section></div>
 <footer>© 2026 ChitibuMusic • Made in Malawi 🇲🇼</footer>
-<div class="player"><strong id="pTitle">Select a song to play</strong><br>
-<span id="pArtist" style="color:var(--muted);font-size:13px">ChitibuMusic Player</span>
-<audio id="audio" controls></audio>
-<div style="display:flex;gap:8px;margin-top:8px"><button onclick="prevSong()" style="flex:1">⏮ Previous</button><button onclick="nextSong()" style="flex:1">Next ⏭</button></div></div>
-<script>
+<div class="player">
+<strong id="playerTitle" style="color:#10b981">Select a song</strong><br>
+<span id="playerArtist" style="color:#94a3b8;font-size:13px">ChitibuMusic Player</span>
+<audio id="audioPlayer" controls></audio>
+<div style="display:flex;gap:8px;margin-top:8px">
+<button style="flex:1" onclick="prevSong()">⏮ Previous</button>
+<button style="flex:1" onclick="nextSong()">Next ⏭</button>
+</div></div><script>
 var SUPA_URL="https://nqnfpwsdxekxgwmfvfbe.supabase.co";
 var SUPA_KEY="sb_publishable_eJRjGev02QHMEWJp4daX2A_qpH0ti7i";
-var db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
-var ADMIN_PASS="chitibuy2mate";
+var dbClient=null;
+try{dbClient=window.supabase.createClient(SUPA_URL,SUPA_KEY)}catch(e){}
 var isAdmin=sessionStorage.getItem("chitibuAdmin")==="1";
-var genre="All",currentId=null,songs=[];
-var demo={id:0,title:"Timvane Man",artist:"Presper Malawi",genre:"Afrobeat",status:"approved",plays:0,likes:0,description:"Presper Malawi - Timvane Man",cover_url:"",audio_url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",phone:"",created_at:new Date().toISOString()};
-function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3500)}
-function show(id){if(id==="adminLogin"&&isAdmin)id="adminPanel";document.querySelectorAll(".section").forEach(function(s){s.classList.remove("active")});document.getElementById(id).classList.add("active");window.scrollTo(0,0);render()}
-function setGenre(g){genre=g;render()}
-async function loadSongs(){var r=await db.from('songs').select('*').order('created_at',{ascending:false});if(!r.error&&r.data)songs=r.data;if(!songs.some(function(s){return s.status==="approved"}))songs=[demo].concat(songs)}
-function card(s,admin){return '<div class="card"><div class="cover">'+(s.cover_url?'<img src="'+s.cover_url+'">':"🎵")+'<span class="badge">'+s.genre+' • '+s.status+'</span></div><div class="body"><h3>'+s.title+'</h3><p>👤 '+s.artist+'</p><p>'+(s.description||"")+'</p><p>▶ '+(s.plays||0)+' plays • ❤️ '+(s.likes||0)+' likes</p><div class="actions"><button class="primary" onclick="playSong('+s.id+')">▶ Play</button><a class="download" href="'+s.audio_url+'" target="_blank">⬇ Download</a></div><div class="actions"><button onclick="likeSong('+s.id+')">❤️ Like</button><button onclick="shareSong('+s.id+')">Share</button></div>'+(admin&&s.status==="pending"?'<div class="actions"><button class="primary" onclick="approve('+s.id+')">✅ Approve</button><button class="danger" onclick="deleteSong('+s.id+')">❌ Reject</button></div>':"")+(admin&&s.status==="approved"&&s.id!==0?'<div class="actions"><button class="danger" onclick="deleteSong('+s.id+')">🗑 Delete</button></div>':"")+'</div></div>'}
-async function render(){document.getElementById("logoutBtn").style.display=isAdmin?"block":"none";var genres=["All","Afrobeat","Amapiano","Hip-Hop","Gospel","Dancehall","R&B","Local"];document.getElementById("chips").innerHTML=genres.map(function(g){return '<button class="chip '+(g===genre?'on':'')+'" onclick="setGenre(\''+g+'\')">'+g+'</button>'}).join("");await loadSongs();var q=document.getElementById("search").value.toLowerCase();var list=songs.filter(function(s){return s.status==="approved"&&(genre==="All"||s.genre===genre)&&(s.title+" "+s.artist).toLowerCase().includes(q)});document.getElementById("list").innerHTML=list.length?list.map(function(s){return card(s,false)}).join(""):'<div class="empty">No songs found.</div>';var approved=songs.filter(function(s){return s.status==="approved"});document.getElementById("totalSongs").textContent=approved.length;document.getElementById("totalPlays").textContent=approved.reduce(function(a,s){return a+(s.plays||0)},0);var v=await db.from('visits').select('*',{count:'exact',head:true});document.getElementById("totalVisits").textContent=v.count||0;if(isAdmin){var p=songs.filter(function(s){return s.status==="pending"});document.getElementById("pending").innerHTML=p.length?p.map(function(s){return card(s,true)}).join(""):'<div class="empty">No pending songs 🎉</div>';document.getElementById("published").innerHTML=approved.map(function(s){return card(s,true)}).join("")}}
-async function playSong(id){var s=songs.find(function(x){return x.id===id});if(!s)return;currentId=id;document.getElementById("pTitle").textContent=s.title;document.getElementById("pArtist").textContent=s.artist+" • "+s.genre;var a=document.getElementById("audio");a.src=s.audio_url;a.play();if(id!==0)await db.from('songs').update({plays:(s.plays||0)+1}).eq('id',id)}
-function approvedList(){return songs.filter(function(s){return s.status==="approved"})}
-function nextSong(){var l=approvedList(),i=l.findIndex(function(s){return s.id===currentId});if(l.length)playSong(l[(i+1)%l.length].id)}
-function prevSong(){var l=approvedList(),i=l.findIndex(function(s){return s.id===currentId});if(l.length)playSong(l[(i-1+l.length)%l.length].id)}
-document.getElementById("audio").onended=nextSong;
-async function likeSong(id){var s=songs.find(function(x){return x.id===id});if(id!==0)await db.from('songs').update({likes:(s.likes||0)+1}).eq('id',id);toast("❤️ Liked!");render()}
-function shareSong(id){var s=songs.find(function(x){return x.id===id});window.open("https://wa.me/?text="+encodeURIComponent("🔥 Listen to "+s.title+" by "+s.artist+" on ChitibuMusic: "+location.href))}
-async function approve(id){await db.from('songs').update({status:"approved"}).eq('id',id);toast("✅ Song published!");render()}
-async function deleteSong(id){if(confirm("Delete this song?")){await db.from('songs').delete().eq('id',id);toast("Song removed");render()}}
-function logout(){isAdmin=false;sessionStorage.removeItem("chitibuAdmin");show("home")}
-document.getElementById("loginForm").onsubmit=function(e){e.preventDefault();if(document.getElementById("pass").value===ADMIN_PASS){isAdmin=true;sessionStorage.setItem("chitibuAdmin","1");show("adminPanel");toast("Welcome Admin 👑")}else toast("❌ Wrong password")};
-function slugify(str){return str.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')}
-document.getElementById("uploadForm").onsubmit=async function(e){e.preventDefault();toast("Uploading, please wait...");var coverFile=document.getElementById("coverFile").files[0],mp3File=document.getElementById("mp3File").files[0],cover_url="",audio_url="";if(coverFile){var c=await db.storage.from('covers').upload(Date.now()+"_"+coverFile.name.replace(/\s/g,"_"),coverFile);if(c.data)cover_url=SUPA_URL+"/storage/v1/object/public/covers/"+c.data.path}if(mp3File){var m=await db.storage.from('songs').upload(Date.now()+"_"+mp3File.name.replace(/\s/g,"_"),mp3File);if(m.error){toast("Upload failed: "+m.error.message);return}audio_url=SUPA_URL+"/storage/v1/object/public/songs/"+m.data.path}var r=await db.from('songs').insert({title:document.getElementById("title").value,artist:document.getElementById("artist").value,genre:document.getElementById("genre").value,phone:document.getElementById("phone").value.replace(/\D/g,""),description:document.getElementById("desc").value,cover_url:cover_url,audio_url:audio_url,slug:slugify(document.getElementById("artist").value+"-"+document.getElementById("title").value)+"-"+Date.now(),status:"pending"});if(r.error){toast("Failed: "+r.error.message);return}e.target.reset();show("home");toast("✅ Song submitted! Waiting for Admin approval.")};
-db.from('visits').insert({page:'home'}).then(function(){render()});
-</script></body></html><script>
-window.show=function(id){if(id=="adminLogin"&&sessionStorage.getItem("chitibuAdmin")=="1")id="adminPanel";document.querySelectorAll(".section").forEach(function(s){s.classList.remove("active")});document.getElementById(id).classList.add("active");window.scrollTo(0,0)};
-window.setGenre=function(g){alert(g)};
-window.playSong=function(){var a=document.getElementById("audio");document.getElementById("pTitle").textContent="Timvane Man";document.getElementById("pArtist").textContent="Presper Malawi";a.src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";a.play()};
-window.likeSong=function(){alert("Liked ❤️")};
-window.shareSong=function(){window.open("https://wa.me/?text="+encodeURIComponent("Listen on ChitibuMusic "+location.href))};
-window.nextSong=window.playSong;window.prevSong=window.playSong;
-window.logout=function(){sessionStorage.removeItem("chitibuAdmin");show("home")};
-document.getElementById("chips").innerHTML=["All","Afrobeat","Amapiano","Hip-Hop","Gospel","Dancehall"].map(function(g){return '<button class="chip" onclick="setGenre(\''+g+'\')">'+g+'</button>'}).join("");
-document.getElementById("totalSongs").textContent="1";
-document.getElementById("list").innerHTML='<div class="card"><div class="cover">🎵<span class="badge">Afrobeat</span></div><div class="body"><h3>Timvane Man</h3><p>👤 Presper Malawi</p><div class="actions"><button class="primary" onclick="playSong()">▶ Play</button><a class="download" href="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" target="_blank">⬇ Download</a></div><div class="actions"><button onclick="likeSong()">❤️ Like</button><button onclick="shareSong()">Share</button></div></div></div>';
-var lf=document.getElementById("loginForm");if(lf)lf.onsubmit=function(e){e.preventDefault();if(document.getElementById("pass").value=="chitibuy2mate"){sessionStorage.setItem("chitibuAdmin","1");show("adminPanel");alert("Welcome Admin")}else alert("Wrong password")};
-</script>
+var curGenre="All",currentId=null,allSongs=[];
+var demoSong={id:0,title:"Timvane Man",artist:"Presper Malawi",genre:"Afrobeat",status:"approved",plays:0,likes:0,description:"Demo song",cover_url:"",phone:"",audio_url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"};
+function showPage(id){
+ if(id==="adminLogin"&&isAdmin)id="adminPanel";
+ var secs=document.querySelectorAll(".section");
+ for(var i=0;i<secs.length;i++)secs[i].classList.remove("active");
+ document.getElementById(id).classList.add("active");
+ window.scrollTo(0,0);renderSongs();
+}
+function setGenre(g){curGenre=g;renderSongs()}
+function findSong(id){
+ for(var i=0;i<allSongs.length;i++)if(allSongs[i].id===id)return allSongs[i];
+ return null;
+}
+function approvedSongs(){
+ return allSongs.filter(function(s){return s.status==="approved"});
+}
+function songCard(s,admin){
+ var h='<div class="card"><div class="cover">';
+ h+=s.cover_url?'<img src="'+s.cover_url+'">':"🎵";
+ h+='<span class="badge">'+s.genre+'</span></div><div class="body">';
+ h+='<h3>'+s.title+'</h3><p>👤 '+s.artist+'</p>';
+ h+='<p>'+(s.description||"")+'</p>';
+ h+='<p>▶ '+(s.plays||0)+' plays • ❤️ '+(s.likes||0)+'</p>';
+ h+='<div class="actions"><button class="primary" onclick="playSong('+s.id+')">▶ Play</button>';
+ h+='<a class="download" href="'+s.audio_url+'" target="_blank">⬇ Download</a></div>';
+ h+='<div class="actions"><button onclick="likeSong('+s.id+')">❤️ Like</button>';
+ h+='<button onclick="shareSong('+s.id+')">Share</button>';
+ if(s.phone)h+='<a style="background:#25D366;color:#fff" href="https://wa.me/'+s.phone+'" target="_blank">WhatsApp</a>';
+ h+='</div>';
+ if(admin&&s.status==="pending"){
+  h+='<div class="actions"><button class="primary" onclick="approveSong('+s.id+')">✅ Approve</button>';
+  h+='<button class="danger" onclick="deleteSong('+s.id+')">❌ Reject</button></div>';
+ }
+ if(admin&&s.status==="approved"&&s.id!==0){
+  h+='<div class="actions"><button class="danger" onclick="deleteSong('+s.id+')">🗑 Delete</button></div>';
+ }
+ return h+'</div></div>';
+}async function loadSongs(){
+ allSongs=[demoSong];
+ if(!dbClient)return;
+ var r=await dbClient.from("songs").select("*").order("created_at",{ascending:false});
+ if(!r.error&&r.data&&r.data.length)allSongs=r.data;
+ if(!approvedSongs().length)allSongs=[demoSong].concat(allSongs);
+}
+async function renderSongs(){
+ document.getElementById("logoutBtn").style.display=isAdmin?"block":"none";
+ var gs=["All","Afrobeat","Amapiano","Hip-Hop","Gospel","Dancehall","R&B","Local"];
+ document.getElementById("chips").innerHTML=gs.map(function(g){
+  return '<button class="chip '+(g===curGenre?"on":"")+'" onclick="setGenre(\''+g+'\')">'+g+'</button>';
+ }).join("");
+ await loadSongs();
+ var q=document.getElementById("searchBox").value.toLowerCase();
+ var list=approvedSongs().filter(function(s){
+  return (curGenre==="All"||s.genre===curGenre)&&
+  (s.title+" "+s.artist).toLowerCase().indexOf(q)>-1;
+ });
+ var sort=document.getElementById("sortBox").value;
+ if(sort==="trending")list.sort(function(a,b){return (b.plays||0)-(a.plays||0)});
+ if(sort==="likes")list.sort(function(a,b){return (b.likes||0)-(a.likes||0)});
+ document.getElementById("songList").innerHTML=list.length?
+  list.map(function(s){return songCard(s,false)}).join(""):
+  '<div class="empty">No songs found</div>';
+ document.getElementById("totalSongs").textContent=approvedSongs().length;
+ document.getElementById("totalPlays").textContent=
+  approvedSongs().reduce(function(a,s){return a+(s.plays||0)},0);
+ if(dbClient){
+  var v=await dbClient.from("visits").select("*",{count:"exact",head:true});
+  document.getElementById("totalVisits").textContent=v.count||0;
+ }
+ if(isAdmin){
+  var p=allSongs.filter(function(s){return s.status==="pending"});
+  document.getElementById("pendingList").innerHTML=p.length?
+   p.map(function(s){return songCard(s,true)}).join(""):
+   '<div class="empty">No pending songs 🎉</div>';
+  document.getElementById("publishedList").innerHTML=
+   approvedSongs().map(function(s){return songCard(s,true)}).join("");
+ }
+}
+async function playSong(id){
+ var s=findSong(id);if(!s)return;currentId=id;
+ document.getElementById("playerTitle").textContent=s.title;
+ document.getElementById("playerArtist").textContent=s.artist+" • "+s.genre;
+ var a=document.getElementById("audioPlayer");
+ a.src=s.audio_url;a.play();
+ if(id!==0&&dbClient)await dbClient.from("songs").update({plays:(s.plays||0)+1}).eq("id",id);
+}
+function nextSong(){
+ var l=approvedSongs(),i=l.findIndex(function(s){return s.id===currentId});
+ if(l.length)playSong(l[(i+1)%l.length].id);
+}
+function prevSong(){
+ var l=approvedSongs(),i=l.findIndex(function(s){return s.id===currentId});
+ if(l.length)playSong(l[(i-1+l.length)%l.length].id);
+}
+document.getElementById("audioPlayer").onended=nextSong;
+async function likeSong(id){
+ var s=findSong(id);
+ if(s&&id!==0&&dbClient)await dbClient.from("songs").update({likes:(s.likes||0)+1}).eq("id",id);
+ alert("Liked ❤️");renderSongs();
+}
+function shareSong(id){
+ var s=findSong(id);
+ window.open("https://wa.me/?text="+encodeURIComponent("🔥 "+s.title+" by "+s.artist+" on ChitibuMusic "+location.href));
+}
+async function approveSong(id){
+ await dbClient.from("songs").update({status:"approved"}).eq("id",id);
+ alert("✅ Published");renderSongs();
+}
+async function deleteSong(id){
+ if(confirm("Delete this song?")){
+  await dbClient.from("songs").delete().eq("id",id);renderSongs();
+ }
+}
+function logout(){
+ isAdmin=false;sessionStorage.removeItem("chitibuAdmin");showPage("home");
+}
+document.getElementById("loginForm").onsubmit=function(e){
+ e.preventDefault();
+ if(document.getElementById("adminPass").value==="chitibuy2mate"){
+  isAdmin=true;sessionStorage.setItem("chitibuAdmin","1");
+  showPage("adminPanel");alert("Welcome Admin 👑");
+ }else alert("❌ Wrong password");
+};
+document.getElementById("uploadForm").onsubmit=async function(e){
+ e.preventDefault();alert("Uploading, please wait...");
+ var cover=document.getElementById("fCover").files[0];
+ var mp3=document.getElementById("fMp3").files[0];
+ var coverUrl="",audioUrl="";
+ if(cover){
+  var c=await dbClient.storage.from("covers").upload(Date.now()+"_"+cover.name.replace(/\s/g,"_"),cover);
+  if(c.data)coverUrl=SUPA_URL+"/storage/v1/object/public/covers/"+c.data.path;
+ }
+ var m=await dbClient.storage.from("songs").upload(Date.now()+"_"+mp3.name.replace(/\s/g,"_"),mp3);
+ if(m.error){alert("Upload failed: "+m.error.message);return}
+ audioUrl=SUPA_URL+"/storage/v1/object/public/songs/"+m.data.path;
+ var title=document.getElementById("fTitle").value;
+ var artist=document.getElementById("fArtist").value;
+ var slug=(artist+"-"+title).toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+Date.now();
+ var r=await dbClient.from("songs").insert({
+  title:title,artist:artist,genre:document.getElementById("fGenre").value,
+  phone:document.getElementById("fPhone").value.replace(/\D/g,""),
+  description:document.getElementById("fDesc").value,
+  cover_url:coverUrl,audio_url:audioUrl,slug:slug,status:"pending"
+ });
+ if(r.error){alert("Failed: "+r.error.message);return}
+ e.target.reset();showPage("home");
+ alert("✅ Submitted! Waiting for Admin approval");
+};
+if(dbClient)dbClient.from("visits").insert({page:"home"}).then(function(){renderSongs()});
+else renderSongs();
+</script></body></html>
