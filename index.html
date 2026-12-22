@@ -353,4 +353,26 @@ document.getElementById("uploadForm").addEventListener("submit",function(){
  sessionStorage.setItem("upCode",document.getElementById("fPayCode").value);
 },true);
 setTimeout(renderSongs,800);
+</script><script>
+paySong=async function(id){
+ var code=prompt("🔒 Trending Song MK1,000\n\nLipirani:\nTNM Mpamba Agent: 3509302\nAirtel Money Agent: 516967\n\nLembani Transaction ID yokha:");
+ if(!code)return;
+ var r=await dbClient.from("payments").insert({song_id:id,buyer_phone:code.trim(),method:"Agent",amount:1000,code:code.trim()});
+ if(r.error){alert("Failed: "+r.error.message);return}
+ alert("✅ Transaction ID yatumizidwa kwa Admin.\nAdmin akavomereza, dinani Check Unlock.");
+};
+checkUnlock=async function(id){
+ var code=prompt("Lembani Transaction ID yomwe munatumiza:");
+ if(!code)return;
+ var r=await dbClient.from("payments").select("*").eq("song_id",id).eq("code",code.trim()).eq("status","approved");
+ if(r.data&&r.data.length){localStorage.setItem("unlock_"+id,"1");alert("🔓 Song yatsegulidwa!");renderSongs()}
+ else alert("⏳ Admin sanavomereze kapena Transaction ID yolakwika");
+};
+async function adminNotify(){
+ if(!isAdmin)return;
+ var p=await dbClient.from("payments").select("*",{count:"exact",head:true}).eq("status","pending");
+ var btns=document.querySelectorAll("nav button");
+ btns[2].textContent="🔐 Admin"+(p.count?" 🔔 "+p.count+" Payment":"");
+}
+setInterval(adminNotify,5000);setTimeout(adminNotify,1500);
 </script>
