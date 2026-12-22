@@ -248,7 +248,7 @@ document.getElementById("uploadForm").onsubmit=async function(e){
   title:title,artist:artist,genre:document.getElementById("fGenre").value,
   phone:document.getElementById("fPhone").value.replace(/\D/g,""),
   description:document.getElementById("fDesc").value,
-  cover_url:coverUrl,audio_url:audioUrl,slug:slug,status:"pending"
+  cover_url:coverUrl,audio_url:audioUrl,status:"pending"
  });
  if(r.error){alert("Failed: "+r.error.message);return}
  e.target.reset();showPage("home");
