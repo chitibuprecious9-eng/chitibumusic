@@ -113,4 +113,16 @@ document.getElementById("loginForm").onsubmit=function(e){e.preventDefault();if(
 function slugify(str){return str.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')}
 document.getElementById("uploadForm").onsubmit=async function(e){e.preventDefault();toast("Uploading, please wait...");var coverFile=document.getElementById("coverFile").files[0],mp3File=document.getElementById("mp3File").files[0],cover_url="",audio_url="";if(coverFile){var c=await db.storage.from('covers').upload(Date.now()+"_"+coverFile.name.replace(/\s/g,"_"),coverFile);if(c.data)cover_url=SUPA_URL+"/storage/v1/object/public/covers/"+c.data.path}if(mp3File){var m=await db.storage.from('songs').upload(Date.now()+"_"+mp3File.name.replace(/\s/g,"_"),mp3File);if(m.error){toast("Upload failed: "+m.error.message);return}audio_url=SUPA_URL+"/storage/v1/object/public/songs/"+m.data.path}var r=await db.from('songs').insert({title:document.getElementById("title").value,artist:document.getElementById("artist").value,genre:document.getElementById("genre").value,phone:document.getElementById("phone").value.replace(/\D/g,""),description:document.getElementById("desc").value,cover_url:cover_url,audio_url:audio_url,slug:slugify(document.getElementById("artist").value+"-"+document.getElementById("title").value)+"-"+Date.now(),status:"pending"});if(r.error){toast("Failed: "+r.error.message);return}e.target.reset();show("home");toast("✅ Song submitted! Waiting for Admin approval.")};
 db.from('visits').insert({page:'home'}).then(function(){render()});
-</script></body></html>
+</script></body></html><script>
+window.show=function(id){if(id=="adminLogin"&&sessionStorage.getItem("chitibuAdmin")=="1")id="adminPanel";document.querySelectorAll(".section").forEach(function(s){s.classList.remove("active")});document.getElementById(id).classList.add("active");window.scrollTo(0,0)};
+window.setGenre=function(g){alert(g)};
+window.playSong=function(){var a=document.getElementById("audio");document.getElementById("pTitle").textContent="Timvane Man";document.getElementById("pArtist").textContent="Presper Malawi";a.src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";a.play()};
+window.likeSong=function(){alert("Liked ❤️")};
+window.shareSong=function(){window.open("https://wa.me/?text="+encodeURIComponent("Listen on ChitibuMusic "+location.href))};
+window.nextSong=window.playSong;window.prevSong=window.playSong;
+window.logout=function(){sessionStorage.removeItem("chitibuAdmin");show("home")};
+document.getElementById("chips").innerHTML=["All","Afrobeat","Amapiano","Hip-Hop","Gospel","Dancehall"].map(function(g){return '<button class="chip" onclick="setGenre(\''+g+'\')">'+g+'</button>'}).join("");
+document.getElementById("totalSongs").textContent="1";
+document.getElementById("list").innerHTML='<div class="card"><div class="cover">🎵<span class="badge">Afrobeat</span></div><div class="body"><h3>Timvane Man</h3><p>👤 Presper Malawi</p><div class="actions"><button class="primary" onclick="playSong()">▶ Play</button><a class="download" href="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" target="_blank">⬇ Download</a></div><div class="actions"><button onclick="likeSong()">❤️ Like</button><button onclick="shareSong()">Share</button></div></div></div>';
+var lf=document.getElementById("loginForm");if(lf)lf.onsubmit=function(e){e.preventDefault();if(document.getElementById("pass").value=="chitibuy2mate"){sessionStorage.setItem("chitibuAdmin","1");show("adminPanel");alert("Welcome Admin")}else alert("Wrong password")};
+</script>
